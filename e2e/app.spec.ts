@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
-import path from 'path'
+import { fileURLToPath } from 'node:url'
+
+// package.json is "type": "module", so __dirname isn't available here
+const sampleFile = fileURLToPath(new URL('./fixtures/sample.parquet', import.meta.url))
 
 test.describe('Parquet Visualizer', () => {
   test('should load homepage', async ({ page }) => {
@@ -63,13 +66,11 @@ test.describe('Parquet Visualizer', () => {
 })
 
 test.describe('File Upload (requires sample file)', () => {
-  test.skip('should upload and display parquet file', async ({ page }) => {
-    // This test is skipped because it requires a sample parquet file
-    // To enable: create e2e/fixtures/sample.parquet
+  test('should upload and display parquet file', async ({ page }) => {
+    // Uses e2e/fixtures/sample.parquet (see e2e/fixtures/README.md)
     await page.goto('/')
 
     const fileInput = page.locator('input[type="file"]')
-    const sampleFile = path.join(__dirname, 'fixtures', 'sample.parquet')
 
     await fileInput.setInputFiles(sampleFile)
 
@@ -81,10 +82,10 @@ test.describe('File Upload (requires sample file)', () => {
     await expect(page.getByText('Schema')).toBeVisible()
 
     // Check stats cards
-    await expect(page.getByText('Total Rows')).toBeVisible()
-    await expect(page.getByText('Columns')).toBeVisible()
-    await expect(page.getByText('Row Groups')).toBeVisible()
-    await expect(page.getByText('File Size')).toBeVisible()
+    await expect(page.getByText('Total Rows', { exact: true })).toBeVisible()
+    await expect(page.getByText('Columns', { exact: true })).toBeVisible()
+    await expect(page.getByText('Row Groups', { exact: true })).toBeVisible()
+    await expect(page.getByText('File Size', { exact: true })).toBeVisible()
   })
 
   test.skip('should search data', async ({ page }) => {
@@ -92,7 +93,6 @@ test.describe('File Upload (requires sample file)', () => {
     await page.goto('/')
 
     const fileInput = page.locator('input[type="file"]')
-    const sampleFile = path.join(__dirname, 'fixtures', 'sample.parquet')
     await fileInput.setInputFiles(sampleFile)
 
     await expect(page.getByText('Data Preview')).toBeVisible({ timeout: 10000 })
@@ -109,7 +109,6 @@ test.describe('File Upload (requires sample file)', () => {
     await page.goto('/')
 
     const fileInput = page.locator('input[type="file"]')
-    const sampleFile = path.join(__dirname, 'fixtures', 'sample.parquet')
     await fileInput.setInputFiles(sampleFile)
 
     await expect(page.getByText('Data Preview')).toBeVisible({ timeout: 10000 })
@@ -127,7 +126,6 @@ test.describe('File Upload (requires sample file)', () => {
     await page.goto('/')
 
     const fileInput = page.locator('input[type="file"]')
-    const sampleFile = path.join(__dirname, 'fixtures', 'sample.parquet')
     await fileInput.setInputFiles(sampleFile)
 
     await expect(page.getByText('Data Preview')).toBeVisible({ timeout: 10000 })
@@ -147,7 +145,6 @@ test.describe('File Upload (requires sample file)', () => {
     await page.goto('/')
 
     const fileInput = page.locator('input[type="file"]')
-    const sampleFile = path.join(__dirname, 'fixtures', 'sample.parquet')
     await fileInput.setInputFiles(sampleFile)
 
     await expect(page.getByText('Data Preview')).toBeVisible({ timeout: 10000 })
@@ -166,7 +163,6 @@ test.describe('File Upload (requires sample file)', () => {
     await page.goto('/')
 
     const fileInput = page.locator('input[type="file"]')
-    const sampleFile = path.join(__dirname, 'fixtures', 'sample.parquet')
     await fileInput.setInputFiles(sampleFile)
 
     await expect(page.getByText('Data Preview')).toBeVisible({ timeout: 10000 })
@@ -185,7 +181,6 @@ test.describe('File Upload (requires sample file)', () => {
     await page.goto('/')
 
     const fileInput = page.locator('input[type="file"]')
-    const sampleFile = path.join(__dirname, 'fixtures', 'sample.parquet')
     await fileInput.setInputFiles(sampleFile)
 
     await expect(page.getByText('Data Preview')).toBeVisible({ timeout: 10000 })
@@ -208,7 +203,6 @@ test.describe('File Upload (requires sample file)', () => {
     await page.goto('/')
 
     const fileInput = page.locator('input[type="file"]')
-    const sampleFile = path.join(__dirname, 'fixtures', 'sample.parquet')
     await fileInput.setInputFiles(sampleFile)
 
     await expect(page.getByText('Data Preview')).toBeVisible({ timeout: 10000 })
@@ -234,7 +228,6 @@ test.describe('File Upload (requires sample file)', () => {
     await page.goto('/')
 
     const fileInput = page.locator('input[type="file"]')
-    const sampleFile = path.join(__dirname, 'fixtures', 'sample.parquet')
     await fileInput.setInputFiles(sampleFile)
 
     await expect(page.getByText('Data Preview')).toBeVisible({ timeout: 10000 })

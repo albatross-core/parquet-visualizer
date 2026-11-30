@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// Point at an existing Chromium binary (e.g. a system install or a
+// pre-provisioned CI image) instead of the one `playwright install` downloads.
+const chromiumPath = process.env.PLAYWRIGHT_CHROMIUM_PATH
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -16,7 +20,10 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        ...(chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {}),
+      },
     },
     ...(!process.env.CI ? [
       {
