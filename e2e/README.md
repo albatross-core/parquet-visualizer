@@ -18,11 +18,12 @@ bun run test:e2e:headed
 ## Test Structure
 
 - `app.spec.ts` - Main application tests
-- `fixtures/` - Test data files
+- `chat.spec.ts` - Chat tab: fakes Chrome's `LanguageModel` global with `page.addInitScript` and checks plan → query → answer
+- `fixtures/` - Test data files (`sample.parquet`, see `fixtures/README.md`)
 
 ## Creating Test Data
 
-To enable the full test suite, you need a sample parquet file at `e2e/fixtures/sample.parquet`.
+A small `e2e/fixtures/sample.parquet` is committed (see `fixtures/README.md`). The skipped tests in `app.spec.ts` expect a richer file with `name`/`age` columns; generate one with either option below if you want to enable them.
 
 ### Option 1: Using Python
 

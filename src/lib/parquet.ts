@@ -242,3 +242,38 @@ export async function loadMoreParquetData(
 
   return { rows, loadedRows, hasMore }
 }
+
+// Read (up to) all rows of a file for in-browser querying. Rows are decoded
+// in batches so the UI can show progress; `maxRows` bounds memory for huge
+// files — callers surface the "first N of M rows" coverage to the user.
+export async function readAllParquetRows(
+  source: ParquetSource,
+  options: {
+    maxRows?: number
+    batchSize?: number
+    onProgress?: (loaded: number, total: number) => void
+    signal?: AbortSignal
+  } = {}
+): Promise<{ rows: Record<string, unknown>[]; columns: string[]; totalRows: number; complete: boolean }> {
+  const { maxRows = 100_000, batchSize = 10_000, onProgress, signal } = options
+
+  const rows: Record<string, unknown>[] = []
+  let columns: string[] = []
+  let totalRows = 0
+  let offset = 0
+
+  for (;;) {
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError")
+    const remaining = maxRows - rows.length
+    if (remaining <= 0) break
+    const batch = await readParquetData(source, { limit: Math.min(batchSize, remaining), offset })
+    columns = batch.columns
+    totalRows = batch.totalRows
+    for (const row of batch.rows) rows.push(row)
+    offset = batch.loadedRows
+    onProgress?.(rows.length, Math.min(totalRows, maxRows))
+    if (!batch.hasMore || batch.rows.length === 0) break
+  }
+
+  return { rows, columns, totalRows, complete: rows.length >= totalRows }
+}
